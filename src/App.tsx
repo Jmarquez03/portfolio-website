@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -7,10 +7,17 @@ import CaseStudy from './pages/CaseStudy'
 import NotFound from './pages/NotFound'
 import { ResumeProvider } from './components/Resume'
 
-/** Scroll to #hash targets after navigation, or to the top on a new page */
+/**
+ * Scroll to #hash targets after navigation, or to the top on a new page.
+ * On a new page, focus moves to the main region so keyboard and screen-reader
+ * users start at the new content instead of the link they just activated.
+ */
 function ScrollManager() {
   const { pathname, hash } = useLocation()
+  const first = useRef(true)
   useEffect(() => {
+    const initial = first.current
+    first.current = false
     if (hash) {
       const el = document.getElementById(hash.slice(1))
       if (el) {
@@ -19,6 +26,7 @@ function ScrollManager() {
       }
     }
     window.scrollTo(0, 0)
+    if (!initial) document.getElementById('main')?.focus({ preventScroll: true })
   }, [pathname, hash])
   return null
 }
@@ -28,7 +36,7 @@ export default function App() {
     <ResumeProvider>
       <ScrollManager />
       <Nav />
-      <main id="main">
+      <main id="main" tabIndex={-1} className="outline-none">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work/:slug" element={<CaseStudy />} />

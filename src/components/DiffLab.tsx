@@ -222,7 +222,7 @@ export default function DiffLab() {
                 <span className="label !text-[0.625rem] md:hidden">{label}</span>
                 <p
                   className={`num break-words rounded-md px-2 py-1 font-mono text-[0.8125rem] transition-colors duration-300 ${
-                    flag ? 'bg-accent/15 text-accent' : pending ? 'text-muted/50' : 'text-ink/90'
+                    flag ? 'bg-accent/15 text-accent' : pending ? 'text-muted' : 'text-ink/90'
                   }`}
                 >
                   {value}
@@ -254,7 +254,11 @@ export default function DiffLab() {
       <div className="grid border-t border-line lg:grid-cols-[1.2fr_1fr]">
         <div
           ref={logBox}
-          aria-hidden
+          // scrollable region: reachable by keyboard and named, but not announced line by line
+          role="log"
+          aria-live="off"
+          aria-label="Thread log"
+          tabIndex={0}
           className="h-44 overflow-y-auto border-b border-line bg-bg/60 p-4 font-mono text-xs leading-relaxed text-muted lg:border-r lg:border-b-0"
         >
           {log.length === 0 ? <p>Thread log appears here.</p> : log.map((l, i) => <p key={i} className={l.includes('!') ? 'text-accent' : undefined}>{l}</p>)}
