@@ -169,7 +169,7 @@ export default function DiffLab() {
                 setScenario(s.id)
                 reset()
               }}
-              className={`min-h-10 flex-1 rounded-full px-3 text-sm whitespace-nowrap transition-[color,background-color,transform] duration-150 active:scale-[0.97] sm:flex-none sm:px-4 ${
+              className={`min-h-11 flex-1 rounded-full px-3 text-sm whitespace-nowrap transition-[color,background-color,transform] duration-150 active:scale-[0.97] sm:flex-none sm:px-4 ${
                 scenario === s.id ? 'bg-accent text-bg' : 'text-muted hover:text-ink'
               }`}
             >

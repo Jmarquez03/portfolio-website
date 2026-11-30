@@ -2,7 +2,7 @@ import { activities, skills } from '../data'
 
 export default function About() {
   return (
-    <section id="about" className="border-t border-line py-24 md:py-32" aria-labelledby="about-title">
+    <section id="about" className="border-t border-line py-16 md:py-24" aria-labelledby="about-title">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="overflow-hidden rounded-2xl border border-line bg-surface lg:sticky lg:top-24">

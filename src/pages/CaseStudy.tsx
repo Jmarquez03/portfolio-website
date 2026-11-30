@@ -43,17 +43,19 @@ export default function CaseStudy() {
         </header>
 
         {role.lab === 'pointcloud' && (
-          <section className="border-b border-line py-14" aria-labelledby="lab-title">
+          <section className="border-b border-line py-16 md:py-24" aria-labelledby="lab-title">
             <h2 id="lab-title" className="text-2xl font-semibold tracking-tight md:text-3xl">
               Try it: filter and cluster a scan
             </h2>
             <p className="mt-3 max-w-2xl text-muted">
-              A simplified, synthetic version of the processing I built for scans distorted by layered glass: remove the noise,
-              then let clustering find the objects. No Apple data is used here.
+              Remove the noise from a synthetic scan, then let clustering find the objects.
             </p>
             <div className="mt-8">
               <PointCloudLab />
             </div>
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted">
+              A simplified version of the processing I built for scans distorted by layered glass. No Apple data is used here.
+            </p>
           </section>
         )}
 
@@ -80,30 +82,36 @@ export default function CaseStudy() {
           </ul>
         </section>
 
-        {role.story?.map((s) => (
-          <section key={s.heading} className="grid gap-10 border-b border-line py-14 lg:grid-cols-12">
-            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl lg:col-span-4">{s.heading}</h2>
-            <div className="space-y-4 text-lg leading-relaxed text-muted lg:col-span-8">
-              {s.body.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </section>
-        ))}
+        {role.story && (
+          <div className="border-b border-line py-10 md:py-14">
+            {role.story.map((s) => (
+              <section key={s.heading} className="grid gap-4 py-5 lg:grid-cols-12 lg:gap-10">
+                <h2 className="text-2xl font-semibold tracking-tight md:text-3xl lg:col-span-4">{s.heading}</h2>
+                <div className="space-y-4 text-lg leading-relaxed text-muted lg:col-span-8">
+                  {s.body.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
 
         {role.lab === 'diff' && (
-          <section className="border-b border-line py-14" aria-labelledby="lab-title">
+          <section className="border-b border-line py-16 md:py-24" aria-labelledby="lab-title">
             <h2 id="lab-title" className="text-2xl font-semibold tracking-tight md:text-3xl">
               Try it: let a 4-way diff isolate a regression
             </h2>
             <p className="mt-3 max-w-2xl text-muted">
-              One of the features I built into RecNPlay, as a simplified simulation. A recorded session is replayed on a new
-              build, and runtime and UI state are captured from both runs. Where the four states disagree tells you what kind
-              of bug it is. Turn the mutex off to see the race it prevents. No Oracle code or data is used here.
+              Replay a recorded session on a new build and see where the recorded and replayed runtime and UI states disagree.
             </p>
             <div className="mt-8">
               <DiffLab />
             </div>
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted">
+              A simplified simulation of one feature I built into RecNPlay. Where the four states disagree tells you what kind of
+              bug it is, and turning the mutex off shows the race it prevents. No Oracle code or data is used here.
+            </p>
           </section>
         )}
 

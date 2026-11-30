@@ -3,7 +3,7 @@ import { roles } from '../data'
 
 export default function Experience() {
   return (
-    <section id="work" className="border-t border-line py-24 md:py-32" aria-labelledby="work-title">
+    <section id="work" className="border-t border-line pb-28 pt-16 md:pb-40 md:pt-20" aria-labelledby="work-title">
       <div className="wrap">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -13,7 +13,7 @@ export default function Experience() {
             </h2>
           </div>
           <p className="max-w-sm text-muted">
-            Four roles across restaurant systems, test tooling, sensor data and enterprise identity. Open any role for the full story.
+            Four roles across restaurant systems, test tooling, sensor data and enterprise identity, each with a full case study.
           </p>
         </div>
 

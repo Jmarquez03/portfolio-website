@@ -19,7 +19,7 @@ export default function Footer() {
               <a
                 href={l.href}
                 {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
-                className="group inline-flex min-h-11 items-center transition-colors hover:text-ink"
+                className="group inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-ink"
               >
                 <span className="link-draw">{l.label}</span>
               </a>

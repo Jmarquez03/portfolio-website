@@ -37,7 +37,7 @@ export default function Hero() {
   const desktop = useDesktop()
 
   return (
-    <section ref={section} className="relative isolate flex min-h-[calc(100svh-16px)] flex-col overflow-hidden lg:min-h-svh" aria-labelledby="hero-title">
+    <section ref={section} className="relative isolate flex flex-col overflow-hidden lg:min-h-[min(42rem,86svh)]" aria-labelledby="hero-title">
       {/* still fallback / backdrop glow */}
       <div
         aria-hidden
@@ -60,7 +60,7 @@ export default function Hero() {
         </div>
       )}
 
-      <div className="wrap pointer-events-none flex flex-1 flex-col justify-center pb-10 pt-28 lg:pb-20">
+      <div className="wrap pointer-events-none flex flex-1 flex-col justify-center pb-10 pt-28 lg:pb-8">
         <div className="max-w-[40rem]">
           <p className="label enter enter-1 flex items-center gap-2">
             <span className="relative flex size-2">
@@ -73,8 +73,8 @@ export default function Hero() {
             Software engineer for distributed systems and real-time data.
           </h1>
           <p className="enter enter-3 mt-6 max-w-[34rem] text-lg leading-relaxed text-muted text-pretty">
-            I'm Jorge Marquez. I've kept restaurant kitchens running offline at Oracle, built point-cloud tooling at Apple and SSO at InvoiceCloud, and I lead
-            robotics software on the side. BS in Computer Science, UTRGV, 2026.
+            I'm Jorge Marquez, a 2026 UTRGV computer science graduate who has kept restaurant kitchens running offline at Oracle, built point-cloud tooling at
+            Apple and SSO at InvoiceCloud, and led robotics software teams.
           </p>
           <div className="enter enter-4 pointer-events-auto mt-9 flex flex-col gap-3 sm:flex-row">
             <a href="#work" className="btn btn-primary">
@@ -83,8 +83,8 @@ export default function Hero() {
                 <path d="M8 3v10m0 0l-4-4m4 4l4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </a>
-            <button type="button" onClick={openResume} aria-haspopup="dialog" className="btn btn-ghost">
-              Download resume
+            <button type="button" onClick={openResume} aria-haspopup="dialog" className="group inline-flex min-h-11 items-center justify-center px-3 text-[0.9375rem] font-medium text-ink transition-colors hover:text-accent">
+              <span className="link-draw">Download resume</span>
             </button>
           </div>
         </div>

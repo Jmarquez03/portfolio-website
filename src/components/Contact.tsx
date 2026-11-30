@@ -8,7 +8,7 @@ const channels = [
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative isolate overflow-hidden border-t border-line py-24 md:py-32" aria-labelledby="contact-title">
+    <section id="contact" className="relative isolate overflow-hidden border-t border-line py-28 md:py-40" aria-labelledby="contact-title">
       <div
         aria-hidden
         className="absolute inset-0 -z-10"
@@ -47,7 +47,7 @@ export default function Contact() {
                   key={r.id}
                   href={r.href}
                   download={r.filename}
-                  className="group inline-flex min-h-8 items-center gap-1.5 self-start whitespace-nowrap text-ink transition-colors hover:text-accent"
+                  className="group inline-flex min-h-11 items-center gap-1.5 self-start whitespace-nowrap text-ink transition-colors hover:text-accent"
                 >
                   {r.id === 'swe' ? 'Software engineering' : 'Robotics and embedded'}
                   <span aria-hidden className="text-muted transition-colors group-hover:text-accent">↓</span>

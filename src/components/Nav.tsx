@@ -57,7 +57,7 @@ export default function Nav() {
             </li>
           ))}
           <li className="ml-3">
-            <button type="button" onClick={openResume} aria-haspopup="dialog" className="btn btn-ghost !min-h-9 !px-4 text-sm">
+            <button type="button" onClick={openResume} aria-haspopup="dialog" className="btn btn-ghost !px-4 text-sm">
               Resume
             </button>
           </li>

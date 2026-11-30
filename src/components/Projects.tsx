@@ -5,8 +5,8 @@ import { profile, projects, type Project } from '../data'
 function Card({ p, feature }: { p: Project; feature?: boolean }) {
   // with two destinations the card can't be one link: one link stretches over the card, the other sits above it
   const multi = Boolean(p.href && (p.live || p.page))
-  const stretched = "text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent"
-  const above = 'relative z-10 text-ink transition-colors hover:text-accent'
+  const stretched = "inline-flex min-h-11 items-center text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent"
+  const above = 'relative z-10 inline-flex min-h-11 items-center text-ink transition-colors hover:text-accent'
   const Tag = p.href && !multi ? 'a' : 'div'
   return (
     <Tag
@@ -78,7 +78,7 @@ export default function Projects() {
   const featured = projects.filter((p) => p.image)
   const rest = projects.filter((p) => !p.image)
   return (
-    <section id="projects" className="border-t border-line py-24 md:py-32" aria-labelledby="projects-title">
+    <section id="projects" className="border-t border-line py-20 md:py-28" aria-labelledby="projects-title">
       <div className="wrap">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -87,8 +87,8 @@ export default function Projects() {
               Robots, apps and tools I've built
             </h2>
           </div>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="link-draw self-start text-muted hover:text-ink md:self-auto">
-            All repositories on GitHub ↗
+          <a href={profile.github} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center self-start text-muted hover:text-ink md:self-auto">
+            <span className="link-draw">All repositories on GitHub ↗</span>
           </a>
         </div>
 

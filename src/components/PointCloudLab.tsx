@@ -58,7 +58,7 @@ export default function PointCloudLab() {
               type="button"
               aria-pressed={stage === s.id}
               onClick={() => setStage(s.id)}
-              className={`min-h-10 flex-1 rounded-full px-3 text-sm transition-[color,background-color,transform] duration-150 active:scale-[0.97] sm:flex-none sm:px-4 ${
+              className={`min-h-11 flex-1 rounded-full px-3 text-sm transition-[color,background-color,transform] duration-150 active:scale-[0.97] sm:flex-none sm:px-4 ${
                 stage === s.id ? 'bg-accent text-bg' : 'text-muted hover:text-ink'
               }`}
             >

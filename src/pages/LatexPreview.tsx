@@ -196,7 +196,7 @@ export default function LatexPreview() {
           </div>
         </header>
 
-        <section className="border-b border-line py-14" aria-labelledby="demo-title">
+        <section className="border-b border-line py-16 md:py-24" aria-labelledby="demo-title">
           <h2 id="demo-title" className={h2}>
             A build that passes can still be wrong
           </h2>
@@ -232,7 +232,7 @@ export default function LatexPreview() {
 
         <section className="border-b border-line py-14" aria-labelledby="can-title">
           <h2 id="can-title" className={h2}>
-            What it can do
+            How it checks a document
           </h2>
           <ul className="mt-8 grid gap-5 md:grid-cols-2">
             {capabilities.map((c) => (
@@ -244,7 +244,7 @@ export default function LatexPreview() {
           </ul>
         </section>
 
-        <section id="install" className="border-b border-line py-14" aria-labelledby="install-title">
+        <section id="install" className="border-b border-line py-16 md:py-24" aria-labelledby="install-title">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <h2 id="install-title" className={h2}>
               Install it
@@ -305,7 +305,7 @@ export default function LatexPreview() {
           )}
         </section>
 
-        <section className="grid grid-cols-1 gap-8 border-b border-line py-14 lg:grid-cols-12" aria-labelledby="ask-title">
+        <section className="grid grid-cols-1 gap-8 border-b border-line py-10 lg:grid-cols-12" aria-labelledby="ask-title">
           <h2 id="ask-title" className={`${h2} lg:col-span-4`}>
             Things to ask for
           </h2>
@@ -318,12 +318,12 @@ export default function LatexPreview() {
           </ul>
         </section>
 
-        <section className="grid grid-cols-1 gap-8 border-b border-line py-14 lg:grid-cols-12" aria-labelledby="cmd-title">
+        <section className="grid grid-cols-1 gap-8 border-b border-line py-10 lg:grid-cols-12" aria-labelledby="cmd-title">
           <div className="lg:col-span-4">
             <h2 id="cmd-title" className={h2}>
-              Commands
+              Commands your agent runs
             </h2>
-            <p className="mt-3 text-muted">Your agent runs these for you. They also work by hand.</p>
+            <p className="mt-3 text-muted">They also work when you type them yourself.</p>
           </div>
           <dl className="min-w-0 divide-y divide-line border-y border-line lg:col-span-8">
             {commands.map((c) => (
@@ -337,9 +337,9 @@ export default function LatexPreview() {
           </dl>
         </section>
 
-        <section className="grid grid-cols-1 gap-8 py-14 lg:grid-cols-12" aria-labelledby="safe-title">
+        <section className="grid grid-cols-1 gap-8 py-10 lg:grid-cols-12" aria-labelledby="safe-title">
           <h2 id="safe-title" className={`${h2} lg:col-span-4`}>
-            Installs and safety
+            What it installs and when it asks
           </h2>
           <ul className="space-y-5 lg:col-span-8">
             {safeguards.map((s) => (
