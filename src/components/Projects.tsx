@@ -5,7 +5,7 @@ import { profile, projects, type Project } from '../data'
 function Card({ p, feature }: { p: Project; feature?: boolean }) {
   // with two destinations the card can't be one link: one link stretches over the card, the other sits above it
   const multi = Boolean(p.href && (p.live || p.page))
-  const stretched = "inline-flex min-h-11 items-center text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent"
+  const stretched = "inline-flex min-h-11 items-center gap-1 text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent"
   const above = 'relative z-10 inline-flex min-h-11 items-center text-ink transition-colors hover:text-accent'
   const Tag = p.href && !multi ? 'a' : 'div'
   return (
