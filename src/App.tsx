@@ -5,6 +5,7 @@ import Footer from './components/Footer'
 import Home from './pages/Home'
 import CaseStudy from './pages/CaseStudy'
 import NotFound from './pages/NotFound'
+import LatexPreview from './pages/LatexPreview'
 import { ResumeProvider } from './components/Resume'
 
 /**
@@ -40,6 +41,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work/:slug" element={<CaseStudy />} />
+          <Route path="/latex-preview" element={<LatexPreview />} />
+          <Route path="/latex-compiler" element={<Navigate to="/latex-preview" replace />} />
           {/* keep links to the old Website Builder pages working */}
           <Route path="/apple" element={<Navigate to="/work/apple" replace />} />
           <Route path="/invoicecloud" element={<Navigate to="/work/invoicecloud" replace />} />

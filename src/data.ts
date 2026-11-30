@@ -223,6 +223,8 @@ export type Project = {
   href?: string
   /** Deployed site, shown next to the code link */
   live?: string
+  /** Page on this site about the project; becomes the card's main link */
+  page?: string
   image?: string
   /** CSS object-position for the featured photo crop */
   imagePosition?: string
@@ -260,6 +262,16 @@ export const projects: Project[] = [
     href: 'https://github.com/Jmarquez03/JetsonNanoCode',
     image: '/images/r5-robot.jpg',
     imagePosition: 'center 15%',
+  },
+  {
+    name: 'latex-preview',
+    kind: 'AI agent plugin · Open source',
+    dates: '2026',
+    blurb:
+      'Lets Claude Code and other AI agents compile LaTeX, read a short build report and look at the rendered pages before calling a document done.',
+    stack: ['Python', 'LaTeX', 'Claude Code'],
+    href: 'https://github.com/Jmarquez03/latex-compiler',
+    page: '/latex-preview',
   },
   {
     name: 'zLyrics',

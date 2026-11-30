@@ -1,9 +1,12 @@
+import { Link } from 'react-router-dom'
 import { profile, projects, type Project } from '../data'
 
 /** Featured cards are full-width rows on tablet and up: square photo left, story right */
 function Card({ p, feature }: { p: Project; feature?: boolean }) {
-  // with two destinations the card can't be one link: the code link stretches over the card, the live link sits above it
-  const multi = Boolean(p.href && p.live)
+  // with two destinations the card can't be one link: one link stretches over the card, the other sits above it
+  const multi = Boolean(p.href && (p.live || p.page))
+  const stretched = "text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent"
+  const above = 'relative z-10 text-ink transition-colors hover:text-accent'
   const Tag = p.href && !multi ? 'a' : 'div'
   return (
     <Tag
@@ -44,17 +47,19 @@ function Card({ p, feature }: { p: Project; feature?: boolean }) {
           ))}
           {multi ? (
             <span className="ml-auto flex gap-4 pl-2 text-sm whitespace-nowrap">
-              <a href={p.live} target="_blank" rel="noreferrer" className="relative z-10 text-ink transition-colors hover:text-accent">
-                Live site <span aria-hidden>↗</span>
-              </a>
-              <a
-                href={p.href}
-                target="_blank"
-                rel="noreferrer"
-                className="text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-accent"
-              >
+              {p.live && (
+                <a href={p.live} target="_blank" rel="noreferrer" className={above}>
+                  Live site <span aria-hidden>↗</span>
+                </a>
+              )}
+              <a href={p.href} target="_blank" rel="noreferrer" className={p.page ? above : stretched}>
                 View code <span aria-hidden>↗</span>
               </a>
+              {p.page && (
+                <Link to={p.page} className={stretched}>
+                  Install guide <span aria-hidden>→</span>
+                </Link>
+              )}
             </span>
           ) : (
             p.href && (
