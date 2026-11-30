@@ -49,11 +49,11 @@ function Card({ p, feature }: { p: Project; feature?: boolean }) {
             <span className="ml-auto flex gap-4 pl-2 text-sm whitespace-nowrap">
               {p.live && (
                 <a href={p.live} target="_blank" rel="noreferrer" className={above}>
-                  Live site <span aria-hidden>↗</span>
+                  Live site
                 </a>
               )}
               <a href={p.href} target="_blank" rel="noreferrer" className={p.page ? above : stretched}>
-                View code <span aria-hidden>↗</span>
+                View code
               </a>
               {p.page && (
                 <Link to={p.page} className={stretched}>
@@ -64,7 +64,7 @@ function Card({ p, feature }: { p: Project; feature?: boolean }) {
           ) : (
             p.href && (
               <span className="ml-auto pl-2 text-sm whitespace-nowrap text-ink transition-colors group-hover:text-accent">
-                View code <span aria-hidden>↗</span>
+                View code
               </span>
             )
           )}
@@ -88,7 +88,7 @@ export default function Projects() {
             </h2>
           </div>
           <a href={profile.github} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center self-start text-muted hover:text-ink md:self-auto">
-            <span className="link-draw">All repositories on GitHub ↗</span>
+            <span className="link-draw">All repositories on GitHub</span>
           </a>
         </div>
 

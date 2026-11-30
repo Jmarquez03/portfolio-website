@@ -187,7 +187,7 @@ export default function LatexPreview() {
                 Install it
               </a>
               <a href={REPO} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                View on GitHub <span aria-hidden>↗</span>
+                View on GitHub
               </a>
             </div>
           </div>
@@ -354,7 +354,7 @@ export default function LatexPreview() {
         <div className="card flex flex-col items-start gap-5 p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <p className="text-2xl font-semibold tracking-tight">Found a bug or want a feature?</p>
           <a href={`${REPO}/issues`} target="_blank" rel="noreferrer" className="btn btn-ghost">
-            Open an issue <span aria-hidden>↗</span>
+            Open an issue
           </a>
         </div>
       </div>
