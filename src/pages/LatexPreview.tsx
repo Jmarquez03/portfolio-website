@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock'
 import { profile } from '../data'
+import TransitionLink from '../components/TransitionLink'
 
 const REPO = 'https://github.com/Jmarquez03/latex-compiler'
 
@@ -168,15 +168,17 @@ export default function LatexPreview() {
   return (
     <article className="pb-24 pt-28 md:pt-36">
       <div className="wrap">
-        <Link to="/#projects" className="link-draw label inline-flex min-h-11 items-center hover:text-ink">
+        <TransitionLink to="/#projects" className="link-draw label inline-flex min-h-11 items-center hover:text-ink">
           ← All projects
-        </Link>
+        </TransitionLink>
 
         <header className="mt-8 grid grid-cols-1 gap-10 border-b border-line pb-14 lg:grid-cols-12 lg:items-end">
           <div className="min-w-0 lg:col-span-6">
             <p className="label enter enter-1">Open source · MIT · Claude Code plugin</p>
             <h1 translate="no" className="enter enter-2 mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] md:text-7xl">
-              latex-preview
+              <span className="inline-block" style={{ viewTransitionName: 'vt-title-latex-preview' }}>
+                latex-preview
+              </span>
             </h1>
             <p className="enter enter-3 mt-6 max-w-xl text-lg leading-relaxed text-ink/85">
               A tool I built so AI agents can compile the LaTeX they write, read a short build report, and look at the rendered

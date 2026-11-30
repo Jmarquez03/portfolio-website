@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { profile, projects, type Project } from '../data'
+import TransitionLink from './TransitionLink'
 
 /** Featured cards are full-width rows on tablet and up: square photo left, story right */
 function Card({ p, feature }: { p: Project; feature?: boolean }) {
@@ -37,7 +37,11 @@ function Card({ p, feature }: { p: Project; feature?: boolean }) {
             </>
           )}
         </p>
-        <h3 className={`mt-3 font-semibold tracking-tight ${feature ? 'text-2xl' : 'text-xl'}`}>{p.name}</h3>
+        <h3 className={`mt-3 font-semibold tracking-tight ${feature ? 'text-2xl' : 'text-xl'}`}>
+          <span className="inline-block" style={p.page ? { viewTransitionName: `vt-title-${p.page.slice(1)}` } : undefined}>
+            {p.name}
+          </span>
+        </h3>
         <p className={`mt-3 flex-1 leading-relaxed text-muted ${feature ? 'max-w-[40rem] lg:text-lg' : ''}`}>{p.blurb}</p>
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {p.stack.map((s) => (
@@ -56,9 +60,9 @@ function Card({ p, feature }: { p: Project; feature?: boolean }) {
                 View code
               </a>
               {p.page && (
-                <Link to={p.page} className={stretched}>
+                <TransitionLink to={p.page} className={stretched}>
                   Install guide <span aria-hidden>→</span>
-                </Link>
+                </TransitionLink>
               )}
             </span>
           ) : (

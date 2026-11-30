@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { profile, roles } from '../data'
 import PointCloudLab from '../components/PointCloudLab'
 import DiffLab from '../components/DiffLab'
+import TransitionLink from '../components/TransitionLink'
 import NotFound from './NotFound'
 
 export default function CaseStudy() {
@@ -23,21 +24,29 @@ export default function CaseStudy() {
   return (
     <article className="pb-24 pt-28 md:pt-36">
       <div className="wrap">
-        <Link to="/#work" className="link-draw label inline-flex min-h-11 items-center hover:text-ink">
+        <TransitionLink to="/#work" className="link-draw label inline-flex min-h-11 items-center hover:text-ink">
           ← All experience
-        </Link>
+        </TransitionLink>
 
         <header className="mt-8 grid gap-10 border-b border-line pb-14 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <p className="label num enter enter-1">
               {role.dates} · {role.place}
             </p>
-            <h1 className="enter enter-2 mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] md:text-7xl">{role.company}</h1>
+            <h1 className="enter enter-2 mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] md:text-7xl">
+              <span className="inline-block" style={{ viewTransitionName: `vt-title-${role.slug}` }}>
+                {role.company}
+              </span>
+            </h1>
             <p className="enter enter-3 mt-3 text-xl text-muted">{role.title}</p>
             <p className="enter enter-4 mt-8 max-w-2xl text-lg leading-relaxed text-ink/85">{role.summary}</p>
           </div>
           <div className="enter enter-4 lg:col-span-4 lg:self-end lg:text-right">
-            <p className="num text-6xl font-semibold tracking-[-0.04em] text-accent md:text-7xl">{role.metric.value}</p>
+            <p className="num text-6xl font-semibold tracking-[-0.04em] text-accent md:text-7xl">
+              <span className="inline-block" style={{ viewTransitionName: `vt-figure-${role.slug}` }}>
+                {role.metric.value}
+              </span>
+            </p>
             <p className="mt-2 text-muted">{role.metric.label}</p>
           </div>
         </header>
@@ -121,17 +130,20 @@ export default function CaseStudy() {
           </div>
         )}
 
-        <Link to={`/work/${next.slug}`} className="card group mt-14 flex items-center justify-between gap-6 p-6 md:p-8">
+        <TransitionLink to={`/work/${next.slug}`} className="card group mt-14 flex items-center justify-between gap-6 p-6 md:p-8">
           <div>
             <p className="label">Next role</p>
             <p className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
-              {next.company} <span className="text-muted">· {next.title}</span>
+              <span className="inline-block" style={{ viewTransitionName: `vt-title-${next.slug}` }}>
+                {next.company}
+              </span>{' '}
+              <span className="text-muted">· {next.title}</span>
             </p>
           </div>
           <span className="text-3xl text-accent transition-transform group-hover:translate-x-1" aria-hidden>
             →
           </span>
-        </Link>
+        </TransitionLink>
       </div>
     </article>
   )

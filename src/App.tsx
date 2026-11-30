@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -8,27 +8,65 @@ import NotFound from './pages/NotFound'
 import LatexPreview from './pages/LatexPreview'
 import { ResumeProvider } from './components/Resume'
 
+/* Where each history entry was scrolled to, kept across reloads of this tab */
+const STORE = 'scroll-positions'
+function stored(): [string, number][] {
+  try {
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+    if (entry?.type !== 'reload' && entry?.type !== 'back_forward') return []
+    return JSON.parse(sessionStorage.getItem(STORE) ?? '[]')
+  } catch {
+    return []
+  }
+}
+const positions = new Map<string, number>(stored())
+
 /**
- * Scroll to #hash targets after navigation, or to the top on a new page.
- * On a new page, focus moves to the main region so keyboard and screen-reader
- * users start at the new content instead of the link they just activated.
+ * Back and Forward return to where you were; a new page starts at the top (or at
+ * its #hash), and moves focus to the main region so keyboard and screen-reader users
+ * start at the new content. Only moves within a page scroll smoothly.
  */
 function ScrollManager() {
-  const { pathname, hash } = useLocation()
-  const first = useRef(true)
+  const { key, pathname, hash } = useLocation()
+  const type = useNavigationType()
+  const entry = key + pathname + hash
+  const current = useRef(entry)
+  const last = useRef<{ entry: string; pathname: string } | null>(null)
+
   useEffect(() => {
-    const initial = first.current
-    first.current = false
-    if (hash) {
-      const el = document.getElementById(hash.slice(1))
-      if (el) {
-        el.scrollIntoView()
-        return
+    history.scrollRestoration = 'manual'
+    const save = () => positions.set(current.current, window.scrollY)
+    const keep = () => {
+      try {
+        sessionStorage.setItem(STORE, JSON.stringify([...positions]))
+      } catch {
+        /* private mode: a reload starts at the top */
       }
     }
-    window.scrollTo(0, 0)
-    if (!initial) document.getElementById('main')?.focus({ preventScroll: true })
-  }, [pathname, hash])
+    window.addEventListener('scroll', save, { passive: true })
+    window.addEventListener('pagehide', keep)
+    return () => {
+      window.removeEventListener('scroll', save)
+      window.removeEventListener('pagehide', keep)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const from = last.current
+    if (from?.entry === entry) return
+    last.current = { entry, pathname }
+    current.current = entry
+    const samePage = from?.pathname === pathname
+    const saved = type === 'POP' ? positions.get(entry) : undefined
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+
+    if (saved !== undefined) window.scrollTo({ top: saved, behavior: 'instant' })
+    else if (target) target.scrollIntoView({ behavior: samePage ? 'smooth' : 'instant' })
+    else if (from) window.scrollTo({ top: 0, behavior: samePage ? 'smooth' : 'instant' })
+
+    if (from && !samePage) document.getElementById('main')?.focus({ preventScroll: true })
+  }, [entry, pathname, hash, type])
+
   return null
 }
 

@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { roles } from '../data'
+import TransitionLink from './TransitionLink'
 
 export default function Experience() {
   return (
@@ -20,14 +20,16 @@ export default function Experience() {
         <ol className="mt-14 border-t border-line">
           {roles.map((r) => (
             <li key={r.slug} className="border-b border-line">
-              <Link
+              <TransitionLink
                 to={`/work/${r.slug}`}
                 className="group relative grid gap-x-8 gap-y-4 py-8 md:grid-cols-12 md:items-center md:py-10"
               >
                 <div className="md:col-span-4">
                   <p className="num font-mono text-xs text-muted">{r.dates}</p>
                   <h3 className="mt-2 text-2xl font-semibold tracking-tight">
-                    {r.company}
+                    <span className="inline-block" style={{ viewTransitionName: `vt-title-${r.slug}` }}>
+                      {r.company}
+                    </span>
                     <span
                       className="ml-2 inline-block text-muted transition-[transform,color] duration-200 ease-out group-hover:translate-x-1 group-hover:text-accent group-focus-visible:text-accent"
                       aria-hidden
@@ -39,10 +41,14 @@ export default function Experience() {
                 </div>
                 <p className="leading-relaxed text-ink/80 transition-colors group-hover:text-ink md:col-span-5">{r.summary}</p>
                 <div className="md:col-span-3 md:text-right">
-                  <p className="num text-4xl font-semibold tracking-[-0.03em] text-accent">{r.metric.value}</p>
+                  <p className="num text-4xl font-semibold tracking-[-0.03em] text-accent">
+                    <span className="inline-block" style={{ viewTransitionName: `vt-figure-${r.slug}` }}>
+                      {r.metric.value}
+                    </span>
+                  </p>
                   <p className="mt-1 text-sm text-muted">{r.metric.label}</p>
                 </div>
-              </Link>
+              </TransitionLink>
             </li>
           ))}
         </ol>

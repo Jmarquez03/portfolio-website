@@ -13,6 +13,23 @@
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* used by the navigation bar and page transitions */
+  --color-second: #b7bbc1;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.5;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  --dur-press: 120ms;
+  --dur-hover: 150ms;
+  --dur-menu: 200ms;
+  --dur-menu-exit: 140ms;
+  --dur-page: 360ms;
 }
 
 @layer base {
@@ -233,24 +250,98 @@
   }
 }
 
-/* Nav logo: a slow turn around its vertical axis */
-.logo-stage {
-  perspective: 240px;
+/* ---------------------------------------------------------------- Nav */
+
+/* The bar keeps its own palette and button shape */
+.site-header {
+  --color-bg: #0d0f13;
+  --color-surface: #16181d;
+  --color-surface-2: #202328;
+  --color-line: rgb(237 238 241 / 0.09);
+  --color-line-strong: rgb(237 238 241 / 0.18);
+  --color-ink: #edeef1;
+  --radius-md: 0.625rem;
 }
+@layer components {
+  .site-header .btn {
+    border-radius: var(--radius-md);
+    font-size: var(--text-ui);
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: none;
+    transition:
+      background-color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      scale var(--dur-press) var(--ease-enter);
+  }
+  .site-header .btn:active { scale: 0.97; }
+  .site-header .btn-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24); }
+  .site-header .btn-ghost { background: transparent; }
+  .site-header .btn-ghost:active { background: var(--color-surface-2); }
+  @media (hover: hover) {
+    .site-header .btn-ghost:hover { border-color: var(--color-line-strong); background: var(--color-surface-2); }
+  }
+}
+
+/* The mark turns around its vertical axis. Stacked layers give it a real edge,
+   so it never collapses into a sliver side-on. */
+.logo-stage { perspective: 240px; }
 .logo-spin {
+  position: relative;
+  transform-style: preserve-3d;
   animation: logo-spin 9s linear infinite;
   will-change: transform;
 }
+.logo-spin > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 @keyframes logo-spin {
-  to {
-    transform: rotateY(360deg);
-  }
+  to { transform: rotateY(360deg); }
+}
+
+.menu {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity var(--dur-menu-exit) var(--ease-enter),
+    translate var(--dur-menu-exit) var(--ease-enter),
+    visibility 0s linear var(--dur-menu-exit);
+}
+.menu[data-open] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--dur-menu) var(--ease-enter),
+    translate var(--dur-menu) var(--ease-enter),
+    visibility 0s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .logo-spin {
-    animation: none;
-  }
+  .logo-spin { animation: none; }
+  .site-header .btn:active { scale: 1; }
+  .menu, .menu[data-open] { translate: 0 0; }
 }
+
+/* -------------------------------------------------------- Page changes */
+
+/* The title and figure travel between a list row and its page */
+::view-transition-group(*) {
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-move);
+}
+::view-transition-old(root) { animation: vt-out 160ms var(--ease-enter) both; }
+::view-transition-new(root) { animation: vt-in 260ms var(--ease-enter) 100ms both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+/* the header is the same on every page, so it stays put */
+.site-header { view-transition-name: site-header; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
 
 /* Resume chooser */
 .resume-dialog::backdrop {
