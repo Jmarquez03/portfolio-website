@@ -121,7 +121,7 @@ function Segmented<T extends string>({
   onChange: (id: T) => void
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-line p-1">
+    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-1 self-start rounded-full border border-line p-1">
       {options.map((o) => (
         <button
           key={o.id}
