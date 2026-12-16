@@ -445,10 +445,6 @@ export default function Nodelab() {
                 h={900}
                 alt="The Set up nodelab dialog: Docker is ready, Processes on this machine is selected, the firewall already allows other machines, and web-tier is picked as the starter lab."
               />
-              <p className={p}>
-                The screenshots on this page show the current main branch. The v0.1.0-beta.1 release has an older toolbar with
-                one button per role instead of the Add node menu, and no Del or Ctrl+Z.
-              </p>
               <p className={p}>To build it yourself instead, you need Go 1.27+ and Node 22+:</p>
               <CodeBlock title="PowerShell" code={BUILD} />
             </Doc>
