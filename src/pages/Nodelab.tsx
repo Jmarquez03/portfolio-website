@@ -180,6 +180,19 @@ function Rows({ rows }: { rows: string[][] }) {
   )
 }
 
+// The nodelab mark: five nodes whose edges spell N and L. The last node is green, as a running node is.
+function Logo() {
+  return (
+    <svg width="0.8em" height="0.8em" viewBox="0 0 100 100" aria-hidden="true" className="shrink-0">
+      <path d="M15 24V76M19 23 46 77M50 24V76M59 85H76" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+      {[[15, 15], [50, 15], [15, 85], [50, 85]].map(([x, y]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r="9" fill="currentColor" />
+      ))}
+      <circle cx="85" cy="85" r="9" fill="#3ec27a" />
+    </svg>
+  )
+}
+
 function Shot({ src, alt, w, h, caption, narrow }: { src: string; alt: string; w: number; h: number; caption?: string; narrow?: boolean }) {
   return (
     <figure className={narrow ? "max-w-md space-y-2" : "space-y-2"}>
@@ -213,7 +226,8 @@ export default function Nodelab() {
 
         <header className="mt-8 border-b border-line pb-14">
           <p className="label enter enter-1">Open source · Apache-2.0 · Windows beta</p>
-          <h1 translate="no" className="enter enter-2 mt-4 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] md:text-7xl">
+          <h1 translate="no" className="enter enter-2 mt-4 flex items-center gap-[0.25em] text-5xl font-semibold leading-[1.02] tracking-[-0.035em] md:text-7xl">
+            <Logo />
             <span className="inline-block" style={{ viewTransitionName: 'vt-title-nodelab' }}>
               nodelab
             </span>
@@ -232,14 +246,6 @@ export default function Nodelab() {
             <a href={REPO} target="_blank" rel="noreferrer" className="btn btn-ghost">
               View on GitHub
             </a>
-          </div>
-          <div className="enter enter-4 mt-12">
-            <Shot
-              src="lab-faults.webp"
-              w={1440}
-              h={900}
-              alt="nodelab running the web-tier lab. The edge from lb to web1 has 200 ms of added latency, the edge to web2 is partitioned and dashed red, and web3 has been killed. The side panel lists each message on the partitioned edge as dropped."
-            />
           </div>
         </header>
 
@@ -292,7 +298,6 @@ export default function Nodelab() {
               className="h-auto w-full rounded-lg border border-line-strong"
               aria-label="raftkv in nodelab: n2 is killed, its incoming edges turn red, and n1 becomes leader"
             />
-            <figcaption className="text-sm text-muted">Screen capture, about 7 frames a second, no sound. 14 s.</figcaption>
           </figure>
         </section>
 
@@ -310,27 +315,17 @@ export default function Nodelab() {
           </ul>
           <figure className="mt-10 space-y-2">
             <video
-              src={`${IMG}/nodelab-launch.mp4`}
-              poster={`${IMG}/nodelab-launch.jpg`}
-              width={1920}
-              height={1080}
+              src={`${IMG}/nodelab-launch-slow.mp4`}
+              poster={`${IMG}/nodelab-launch-slow.jpg`}
+              width={1600}
+              height={900}
               controls
               playsInline
               preload="none"
               className="h-auto w-full rounded-lg border border-line-strong"
-              aria-label="20-second launch video: pressing Start, adding latency, partitioning an edge and killing a node in nodelab"
+              aria-label="43-second launch video: why distributed systems experience is hard to get, nodelab running real nodes, a packet crossing between ports, latency, a partition and a killed node, and the Postgres and Redis template"
             />
-            <figcaption className="text-sm text-muted">
-              The 20-second launch video. Music: “Happy Beats / Business Moves Vol. 1” by Sascha Ende,{' '}
-              <a href="https://ende.app" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-accent">
-                ende.app
-              </a>{' '}
-              (
-              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-accent">
-                CC BY 4.0
-              </a>
-              ).
-            </figcaption>
+            <figcaption className="text-sm text-muted">The launch video. Music: “Disco” by sub_clair.</figcaption>
           </figure>
         </section>
 
