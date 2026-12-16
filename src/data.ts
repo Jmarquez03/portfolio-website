@@ -225,6 +225,8 @@ export type Project = {
   live?: string
   /** Page on this site about the project; becomes the card's main link */
   page?: string
+  /** Label of the link to `page` */
+  pageLabel?: string
   image?: string
   /** CSS object-position for the featured photo crop */
   imagePosition?: string
@@ -262,6 +264,17 @@ export const projects: Project[] = [
     href: 'https://github.com/Jmarquez03/JetsonNanoCode',
     image: '/images/r5-robot.jpg',
     imagePosition: 'center 15%',
+  },
+  {
+    name: 'nodelab',
+    kind: 'Distributed systems · Open source',
+    dates: '2026',
+    blurb:
+      'A local lab for running and breaking real distributed systems: kill nodes, add latency or split the network and watch what happens. Comes with a live demo of the Raft key-value store I wrote.',
+    stack: ['Go', 'React', 'Docker', 'Raft'],
+    href: 'https://github.com/Jmarquez03/nodelab',
+    page: '/nodelab',
+    pageLabel: 'Demo and docs',
   },
   {
     name: 'latex-preview',

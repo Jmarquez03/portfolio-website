@@ -61,7 +61,7 @@ function Card({ p, feature }: { p: Project; feature?: boolean }) {
               </a>
               {p.page && (
                 <TransitionLink to={p.page} className={stretched}>
-                  Install guide <span aria-hidden>→</span>
+                  {p.pageLabel ?? 'Install guide'} <span aria-hidden>→</span>
                 </TransitionLink>
               )}
             </span>

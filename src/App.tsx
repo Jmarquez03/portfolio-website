@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import CaseStudy from './pages/CaseStudy'
 import NotFound from './pages/NotFound'
 import LatexPreview from './pages/LatexPreview'
+import Nodelab from './pages/Nodelab'
 import { ResumeProvider } from './components/Resume'
 
 /* Where each history entry was scrolled to, kept across reloads of this tab */
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/work/:slug" element={<CaseStudy />} />
           <Route path="/latex-preview" element={<LatexPreview />} />
+          <Route path="/nodelab" element={<Nodelab />} />
           <Route path="/latex-compiler" element={<Navigate to="/latex-preview" replace />} />
           {/* keep links to the old Website Builder pages working */}
           <Route path="/apple" element={<Navigate to="/work/apple" replace />} />

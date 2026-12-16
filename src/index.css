@@ -32,6 +32,12 @@
   --dur-page: 360ms;
 }
 
+/* The nodelab page is green, nav and focus rings included */
+:root:has(.theme-nodelab) {
+  --color-accent: #3dd68c;
+  --color-accent-soft: #6fe3ab;
+}
+
 @layer base {
   html {
     color-scheme: dark;
