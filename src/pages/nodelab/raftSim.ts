@@ -1,7 +1,8 @@
 /*
  * A browser port of the Raft node in github.com/Jmarquez03/raftkv (raft/raft.go), with the same
  * timeouts, vote rule, log repair and commit rule. The network is simulated: messages take LATENCY ms
- * and are lost if either end is dead or isolated when they arrive.
+ * and are lost if either end is dead or isolated when they arrive. LATENCY is slowed down so people can
+ * watch messages move: raftkv's HTTP client gives up after 400 ms, so the real thing would fail on this network.
  */
 
 export type Role = 'follower' | 'candidate' | 'leader'
