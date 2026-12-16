@@ -193,9 +193,9 @@ function Logo() {
   )
 }
 
-function Shot({ src, alt, w, h, caption, narrow }: { src: string; alt: string; w: number; h: number; caption?: string; narrow?: boolean }) {
+function Shot({ src, alt, w, h, caption }: { src: string; alt: string; w: number; h: number; caption?: string }) {
   return (
-    <figure className={narrow ? "max-w-md space-y-2" : "space-y-2"}>
+    <figure className="space-y-2">
       <img src={`${IMG}/${src}`} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-lg border border-line-strong" />
       {caption && <figcaption className="text-sm text-muted">{caption}</figcaption>}
     </figure>
@@ -475,13 +475,6 @@ export default function Nodelab() {
                 w={1440}
                 h={900}
                 alt="The web-tier lab running: client, lb and web1 to web3 with green message dots on every edge. With nothing selected, the side panel shows a legend, Save and Open for lab files, and the four templates."
-              />
-              <Shot
-                narrow
-                src="add-node-menu.webp"
-                w={1440}
-                h={920}
-                alt="The Add node menu, listing workloads as processes (client, load, lb, web) and databases in Docker (postgres, redis)."
               />
               <p className={p}>
                 With nothing selected, the side panel loads the other templates: <code className={code}>flaky-network</code>,
