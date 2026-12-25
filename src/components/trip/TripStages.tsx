@@ -59,6 +59,7 @@ export default function TripStages({ getElapsed }: { getElapsed: () => number })
     let slow = 0
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
+      if (!hue.current || !black.current || !fractal.current) return
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       slow = dt > 0.03 ? slow + dt : Math.max(0, slow - dt)

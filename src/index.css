@@ -493,3 +493,37 @@ html[data-trip-melt] main { transform: rotate(var(--sway, 0deg)) scale(var(--zoo
 html[data-trip-end] main { transform: rotate(calc(var(--sway, 0deg) + var(--collapse) * 40deg)) scale(calc(var(--zoom, 1) * (1 - var(--collapse) * 0.99))); transform-origin: 50% var(--vy); }
 html[data-trip-end] footer { opacity: calc(1 - var(--collapse)); }
 html[data-trip-melt] body, html[data-trip-end] body { overflow-x: clip; }
+
+/* ------------------------------------------------------------ Wizard lair */
+
+.lair { position: fixed; inset: 0; z-index: 90; background: #0a0612; color: var(--color-ink); transition: opacity 700ms ease-out; overflow: hidden; }
+.lair canvas { transition: opacity 500ms; }
+.lair-calm { transition: none; }
+.lair-code {
+  position: absolute; left: clamp(2.5rem, 8vw, 7rem); top: clamp(3.5rem, 12vh, 8rem); margin: 0; max-width: 38rem;
+  font: 500 clamp(0.7rem, 1.05vw, 0.9rem)/1.5 var(--font-mono, ui-monospace, monospace);
+  color: rgb(140 255 190 / 0.42); text-shadow: 0 0 8px rgb(80 255 160 / 0.35); white-space: pre-wrap; pointer-events: none; tab-size: 2;
+}
+.lair-caret { display: inline-block; width: 0.55em; height: 1em; vertical-align: -0.15em; background: rgb(140 255 190 / 0.55); margin-left: 1px; }
+.lair-glass { position: absolute; inset: 0; pointer-events: none; border-radius: 2.2vmin;
+  box-shadow: inset 0 0 0 1.4vmin #07040d, inset 0 0 0 1.9vmin #1b1428, inset 0 0 12vmin 2vmin rgb(0 0 0 / 0.85);
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0) 28%),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+}
+@keyframes lair-roll { from { transform: translateY(-20vh); } to { transform: translateY(120vh); } }
+.lair-glass::after { content: ; position: absolute; left: 0; right: 0; height: 18vh; top: 0;
+  background: linear-gradient(transparent, rgb(120 255 190 / 0.035), transparent); animation: lair-roll 9s linear infinite; }
+.lair-calm .lair-glass::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .lair-glass::after { display: none; } }
+.lair-orbs { position: absolute; left: 50%; bottom: clamp(2rem, 5vh, 3.5rem); transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; z-index: 2; }
+.lair-orbs button {
+  font: 500 0.8125rem/1 var(--font-mono, ui-monospace, monospace); letter-spacing: 0.04em; padding: 0.55rem 0.9rem; border-radius: 999px;
+  color: var(--color-ink); background: rgb(10 6 18 / 0.7); border: 1px solid color-mix(in srgb, var(--orb) 45%, transparent);
+  transition: background-color 150ms, border-color 150ms; cursor: pointer;
+}
+@media (hover: hover) { .lair-orbs button:hover { background: color-mix(in srgb, var(--orb) 22%, #0a0612); border-color: var(--orb); } }
+.lair-orbs button:focus-visible { outline: 2px solid var(--orb); outline-offset: 2px; }
+.lair-hint { margin-left: 0.75rem; font: 0.75rem var(--font-mono, ui-monospace, monospace); color: var(--color-muted); }
+.lair-world { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgb(5 3 10 / 0.88); padding: 2rem; }
+.lair-fade { position: absolute; inset: 0; z-index: 4; background: #000; pointer-events: none; transition: opacity 1000ms ease-in-out; }

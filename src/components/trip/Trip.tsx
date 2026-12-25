@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion, useMediaQuery } from '../../hooks'
 import Mushroom from './Mushroom'
 import TripEffects from './TripEffects'
+const Lair = lazy(() => import('./Lair'))
 import TripStages, { TRIP_END } from './TripStages'
 
 /** Mouse and keyboard desktops only */
@@ -27,6 +28,7 @@ export default function Trip() {
   const scrolledTo = useRef(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const calm = useRef(false)
+  const safeLair = useRef(false)
 
   const bite = () => {
     scrolledTo.current = window.scrollY
@@ -44,7 +46,8 @@ export default function Trip() {
     if (phase === 'warning') dialog.current?.showModal()
   }, [phase])
 
-  const begin = (to: 'trip' | 'lair') => {
+  const begin = (to: 'trip' | 'lair', safe = false) => {
+    safeLair.current = safe
     dialog.current?.close()
     startedAt.current = performance.now()
     setPhase(to)
@@ -102,7 +105,7 @@ export default function Trip() {
         onCancel={(e) => {
           // not proceeding is the safe choice
           e.preventDefault()
-          begin('lair')
+          begin('lair', true)
         }}
       >
         <div className="p-6 md:p-8">
@@ -115,7 +118,7 @@ export default function Trip() {
             Skip the effects for a calm version with none of that.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button type="button" autoFocus={calm.current} onClick={() => begin('lair')} className="btn btn-primary">
+            <button type="button" autoFocus={calm.current} onClick={() => begin('lair', true)} className="btn btn-primary">
               Skip the effects
             </button>
             <button type="button" onClick={() => begin('trip')} className="btn btn-ghost">
@@ -135,22 +138,12 @@ export default function Trip() {
         </>
       )}
 
-      {phase === 'lair' && <LairStub onReturn={exit} />}
+      {phase === 'lair' && (
+        <Suspense fallback={<div className="fixed inset-0 z-[90] bg-black" />}>
+          <Lair calm={safeLair.current || calm.current} instant={safeLair.current} onReturn={exit} />
+        </Suspense>
+      )}
     </>
   )
 }
 
-/** Stands in for the wizard's lair until it is built */
-function LairStub({ onReturn }: { onReturn: () => void }) {
-  return (
-    <div role="dialog" aria-modal="true" aria-label="The wizard's lair" className="fixed inset-0 z-[90] grid place-items-center bg-black p-8 text-center">
-      <div className="max-w-md">
-        <p className="label">Wizard lair</p>
-        <p className="mt-3 text-2xl font-semibold tracking-tight">The wizard isn’t home yet.</p>
-        <button type="button" autoFocus onClick={onReturn} className="btn btn-primary mt-8">
-          Return to the site
-        </button>
-      </div>
-    </div>
-  )
-}
