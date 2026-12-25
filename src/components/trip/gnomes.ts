@@ -27,8 +27,8 @@ type Bite = { x: number; y: number; r: number; grow: number }
 
 const G = 1800
 const MAX_GNOMES = 10
-const SPAWN_EVERY = 1.3
-const MAX_PUSHED = 4
+const SPAWN_EVERY = 0.7
+const MAX_PUSHED = 10
 const MAX_BITES = 6
 const EAT_AFTER = 14 // seconds after the first gnome appears
 
@@ -107,14 +107,16 @@ export class Gnomes {
   }
 
   private spawn() {
-    const spot = document.querySelector('.shroom-spot')?.getBoundingClientRect()
-    const x = spot ? spot.left + spot.width * 0.8 : this.w / 2
-    const y = spot ? spot.top + window.scrollY + 14 : window.scrollY + 100
     this.gnomes.push({
-      x, y, vx: rand(-140, 140), vy: -rand(380, 520), dir: Math.random() < 0.5 ? 1 : -1, state: 'fall', plat: null, work: '',
-      timer: 0, next: rand(2, 5), speed: rand(55, 105), hat: HATS[this.spawned % HATS.length], stride: 0, trail: null, goal: 0, ledge: null, fromX: 0,
+      ...this.entry(), vx: rand(-120, 120), vy: 0, dir: Math.random() < 0.5 ? 1 : -1, state: 'fall', plat: null, work: '',
+      timer: 0, next: rand(0.6, 1.8), speed: rand(95, 160), hat: HATS[this.spawned % HATS.length], stride: 0, trail: null, goal: 0, ledge: null, fromX: 0,
     })
     this.spawned++
+  }
+
+  /** Somewhere just above the visible part of the page, so gnomes drop in where you are looking */
+  private entry() {
+    return { x: rand(40, document.documentElement.clientWidth - 40), y: window.scrollY - rand(20, 120) }
   }
 
   update(dt: number) {
@@ -123,7 +125,11 @@ export class Gnomes {
       this.spawn()
       this.spawnAt = this.clock + SPAWN_EVERY
     }
-    for (const g of this.gnomes) this.step(g, dt)
+    for (const g of this.gnomes) {
+      this.step(g, dt)
+      // anyone who ends up far from the screen is dropped back in
+      if (Math.abs(g.y - window.scrollY - this.h / 2) > this.h * 1.3) Object.assign(g, this.entry(), { state: 'fall', plat: null, ledge: null, vx: rand(-100, 100), vy: 0 })
+    }
     // bites open over a moment instead of appearing
     for (const el of this.growing) {
       const bs = this.bites.get(el)!
@@ -163,7 +169,7 @@ export class Gnomes {
           g.ledge = null
           g.state = 'run'
           g.vx = g.vy = 0
-          g.next = rand(1.5, 4)
+          g.next = rand(0.4, 1.2)
         }
       }
       return
@@ -194,7 +200,7 @@ export class Gnomes {
         this.finishWork(g, p)
         g.state = g.state === 'work' ? 'run' : g.state
         g.work = ''
-        g.next = rand(1.8, 4.5)
+        g.next = rand(0.5, 1.6)
       }
       return
     }
@@ -306,13 +312,13 @@ export class Gnomes {
         return
       }
     }
-    if (!p.line && small && roll < 0.2) return this.begin(g, 'nudge', 0.7)
-    if (!p.line && small && roll < 0.42) return this.begin(g, 'nibble', 1.5)
-    if (!p.line && roll < 0.5 && this.pushed < MAX_PUSHED && p.el.matches('.chip, .btn, .label')) return this.begin(g, 'push', 0.8)
+    if (!p.line && small && roll < 0.3) return this.begin(g, 'nudge', 0.5)
+    if (!p.line && small && roll < 0.58) return this.begin(g, 'nibble', 1.1)
+    if (!p.line && roll < 0.68 && this.pushed < MAX_PUSHED && p.el.matches('.chip, .btn, .label')) return this.begin(g, 'push', 0.8)
     if (roll < 0.55 && this.pullJump(g, p)) return
     if (roll < 0.7 && this.jump(g, p)) return
     if (roll > 0.82 && roll < 0.88) return this.startClimbIfNear(g)
-    g.next = rand(1.5, 4)
+    g.next = rand(0.5, 1.5)
     if (roll > 0.9) g.dir = g.dir === 1 ? -1 : 1
   }
 
@@ -415,10 +421,8 @@ export class Gnomes {
     const { ctx, w, h } = this
     const sy = window.scrollY
     // fade instead of clear, so each gnome drags a few ghosts behind it
-    ctx.globalCompositeOperation = 'destination-out'
-    ctx.fillStyle = `rgba(0 0 0 / ${1 - Math.exp(-dt / 0.22)})`
-    ctx.fillRect(0, 0, w, h)
-    ctx.globalCompositeOperation = 'source-over'
+    void dt
+    ctx.clearRect(0, 0, w, h)
     for (const g of this.gnomes) {
       const sx = g.x
       const fy = g.y - sy
@@ -428,18 +432,6 @@ export class Gnomes {
       else if (g.state === 'climb') frame = (Math.floor(g.stride) % 2 ? 2 : 1) as Frame
       else if (g.state === 'work') frame = g.work === 'nibble' || g.work === 'eat' ? (Math.floor(g.stride * 6) % 2 ? 4 : 0) : g.work === 'push' ? 1 : 0
       else frame = (Math.floor(g.stride) % 2 ? 2 : 1) as Frame
-      if (g.trail && (g.state === 'fall' || g.state === 'run')) {
-        ctx.globalCompositeOperation = 'lighter'
-        ctx.strokeStyle = g.hat
-        ctx.globalAlpha = 0.6
-        ctx.lineWidth = 3
-        ctx.beginPath()
-        ctx.moveTo(g.trail.x, g.trail.y - sy - 18)
-        ctx.lineTo(sx, fy - 18)
-        ctx.stroke()
-        ctx.globalAlpha = 1
-        ctx.globalCompositeOperation = 'source-over'
-      }
       ctx.save()
       ctx.translate(Math.round(sx), Math.round(fy))
       ctx.scale(g.dir, 1)

@@ -20,7 +20,7 @@ const LEGS = {
 
 export const GNOME_W = 10
 export const GNOME_H = 15
-export const GNOME_SCALE = 2
+export const GNOME_SCALE = 3
 export const HATS = ['#e63946', '#2a9d8f', '#f4a261', '#9d4edd', '#4cc9f0', '#80b918']
 export type Frame = 0 | 1 | 2 | 3 | 4
 
