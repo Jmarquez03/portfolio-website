@@ -456,3 +456,18 @@ html[data-trip]:not([data-trip-lite]) :is(.card, .btn, .chip, main img) {
     calc(var(--tx) * 1.7) calc(var(--ty) * 1.7) 1px 0 rgb(0 255 150 / calc(var(--k) * 0.25)),
     calc(var(--tx) * 2.7) calc(var(--ty) * 2.7) 2px 0 rgb(60 130 255 / calc(var(--k) * 0.18));
 }
+
+/* Scrolling: the whole page trails, images, gradients, borders and the 3D scan included */
+html[data-trip][data-trip-smear]:not([data-trip-lite]) :is(main, footer) {
+  filter:
+    drop-shadow(0 calc(var(--sy) * 0.35) 0 rgb(255 0 90 / 0.5))
+    drop-shadow(0 calc(var(--sy) * 0.4) 0 rgb(255 170 0 / 0.4))
+    drop-shadow(0 calc(var(--sy) * 0.5) 1px rgb(0 255 150 / 0.3))
+    drop-shadow(0 calc(var(--sy) * 0.6) 2px rgb(60 130 255 / 0.22));
+}
+html[data-trip][data-trip-smear][data-trip-thin]:not([data-trip-lite]) :is(main, footer) {
+  filter:
+    drop-shadow(0 calc(var(--sy) * 0.5) 0 rgb(255 0 90 / 0.45))
+    drop-shadow(0 calc(var(--sy) * 1) 1px rgb(0 255 150 / 0.3));
+}
+.trip-gnomes { mix-blend-mode: normal; }

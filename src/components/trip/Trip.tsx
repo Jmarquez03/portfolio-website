@@ -78,6 +78,7 @@ export default function Trip() {
     }
   }, [phase])
 
+  const getElapsed = useCallback(() => performance.now() - startedAt.current, [])
   const getIntensity = useCallback(() => smooth((performance.now() - startedAt.current) / STAGE_1_MS), [])
 
   if (!desktop) return null
@@ -117,7 +118,7 @@ export default function Trip() {
 
       {phase === 'trip' && (
         <>
-          <TripEffects getIntensity={getIntensity} />
+          <TripEffects getIntensity={getIntensity} getElapsed={getElapsed} />
           <button type="button" onClick={exit} className="trip-wake btn btn-ghost">
             Wake up <kbd className="font-mono text-xs text-muted">Esc</kbd>
           </button>

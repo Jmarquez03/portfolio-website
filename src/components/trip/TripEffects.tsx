@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { Gnomes } from './gnomes'
 
+const GNOME_AT = 20_000 // ms into the trip
 const GHOSTS = 6
 const GHOST_LAG = 70 // ms between one ghost cursor and the next
 
@@ -12,7 +14,8 @@ const clamp = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v))
  *  - CSS variables that give every text run and box a coloured, lingering offset (the page smears)
  * Everything scales with `getIntensity()` (0 to 1) and slows to nothing if the machine can't keep up.
  */
-export default function TripEffects({ getIntensity }: { getIntensity: () => number }) {
+export default function TripEffects({ getIntensity, getElapsed }: { getIntensity: () => number; getElapsed: () => number }) {
+  const gnomeCanvas = useRef<HTMLCanvasElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const ghostsRef = useRef<(SVGSVGElement | null)[]>([])
 
@@ -72,17 +75,25 @@ export default function TripEffects({ getIntensity }: { getIntensity: () => numb
       ctx.stroke()
     }
 
+    let gnomes: Gnomes | null = null
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       const dt = Math.min((now - last) / 1000, 0.05)
       if (dt <= 0) return
       last = now
       const k = getIntensity()
+      if (!gnomes && getElapsed() > GNOME_AT) gnomes = new Gnomes(gnomeCanvas.current!)
+      if (gnomes) {
+        gnomes.update(dt)
+        gnomes.draw(dt)
+      }
 
       // a laptop that can't keep up gets the cheap version, for good
       frame += (dt - frame) * 0.1
       slow = frame > 0.026 ? slow + dt : Math.max(0, slow - dt)
-      if (!lite && slow > 2) {
+      // first the page trail gets thinner, then it goes
+      if (slow > 0.8) root.dataset.tripThin = ''
+      if (!lite && slow > 2.5) {
         lite = true
         root.dataset.tripLite = ''
       }
@@ -174,22 +185,33 @@ export default function TripEffects({ getIntensity }: { getIntensity: () => numb
       // the page's own afterimage, applied through CSS variables
       if (!lite && ++n % 2 === 0) {
         const tx = Math.sin(now * 0.0009) * 5 * k + clamp(-pvx * 0.012, 10) * k
-        const ty = Math.cos(now * 0.0007) * 4 * k + clamp(scrollVel * 0.025, 16) * k + clamp(-pvy * 0.012, 10) * k
+        const ty = Math.cos(now * 0.0007) * 4 * k + clamp(-pvy * 0.012, 10) * k
         root.style.setProperty('--tx', `${tx.toFixed(1)}px`)
         root.style.setProperty('--ty', `${ty.toFixed(1)}px`)
         root.style.setProperty('--ca', `${(0.4 + 2.2 * k).toFixed(2)}px`)
         root.style.setProperty('--k', k.toFixed(2))
+      }
+      // scrolling leaves a trail behind everything that moves: a stack of coloured echoes of the whole page
+      if (!lite) {
+        const sy = clamp(scrollVel * 0.04, 48) * k
+        if (Math.abs(sy) > 0.6) {
+          root.style.setProperty('--sy', `${sy.toFixed(1)}px`)
+          root.dataset.tripSmear = ''
+        } else delete root.dataset.tripSmear
       }
     }
     raf = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(raf)
+      gnomes?.stop()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('resize', size)
       delete root.dataset.trip
       delete root.dataset.tripLite
-      for (const v of ['--tx', '--ty', '--ca', '--k']) root.style.removeProperty(v)
+      delete root.dataset.tripSmear
+      delete root.dataset.tripThin
+      for (const v of ['--tx', '--ty', '--ca', '--k', '--sy']) root.style.removeProperty(v)
     }
     // the intensity function is stable for a trip
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,6 +220,7 @@ export default function TripEffects({ getIntensity }: { getIntensity: () => numb
   return (
     <div aria-hidden className="trip-layer">
       <canvas ref={canvasRef} className="trip-canvas" />
+      <canvas ref={gnomeCanvas} className="trip-canvas trip-gnomes" />
       {Array.from({ length: GHOSTS }, (_, i) => (
         <svg
           key={i}
