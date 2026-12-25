@@ -9,7 +9,7 @@ type Gnome = {
   vx: number
   vy: number
   dir: 1 | -1
-  state: 'fall' | 'run' | 'work'
+  state: 'fall' | 'run' | 'work' | 'climb' | 'pull'
   plat: Plat | null
   work: Work
   timer: number
@@ -18,6 +18,10 @@ type Gnome = {
   hat: string
   stride: number
   trail: { x: number; y: number } | null
+  // climbing the edge of the screen, or pulling up onto a ledge
+  goal: number
+  ledge: Plat | null
+  fromX: number
 }
 type Bite = { x: number; y: number; r: number; grow: number }
 
@@ -108,7 +112,7 @@ export class Gnomes {
     const y = spot ? spot.top + window.scrollY + 14 : window.scrollY + 100
     this.gnomes.push({
       x, y, vx: rand(-140, 140), vy: -rand(380, 520), dir: Math.random() < 0.5 ? 1 : -1, state: 'fall', plat: null, work: '',
-      timer: 0, next: rand(2, 5), speed: rand(55, 105), hat: HATS[this.spawned % HATS.length], stride: 0, trail: null,
+      timer: 0, next: rand(2, 5), speed: rand(55, 105), hat: HATS[this.spawned % HATS.length], stride: 0, trail: null, goal: 0, ledge: null, fromX: 0,
     })
     this.spawned++
   }
@@ -139,12 +143,24 @@ export class Gnomes {
       g.y += g.vy * dt
       g.stride = 0
       if (g.vx) g.dir = g.vx > 0 ? 1 : -1
+      if (g.ledge) {
+        const l = this.live(g.ledge)
+        const edge = g.x < (l.x1 + l.x2) / 2 ? l.x1 : l.x2
+        if (g.vy > -60 && Math.abs(g.x - edge) < 16 && Math.abs(g.y - (l.y + 24)) < 16) {
+          Object.assign(g, { state: 'pull', plat: g.ledge, ledge: null, vx: 0, vy: 0, timer: 0, fromX: edge })
+          g.x = edge
+          g.dir = edge === l.x1 ? 1 : -1
+          return
+        }
+        if (g.vy > 0 && g.y > l.y + 60) g.ledge = null
+      }
       if (g.vy > 0) {
         let best: Plat | null = null
         for (const p of this.plats) if (g.x >= p.x1 && g.x <= p.x2 && py <= p.y + 0.5 && g.y >= p.y && (!best || p.y < best.y)) best = p
         if (best) {
           g.y = best.y
           g.plat = best
+          g.ledge = null
           g.state = 'run'
           g.vx = g.vy = 0
           g.next = rand(1.5, 4)
@@ -154,8 +170,19 @@ export class Gnomes {
     }
 
     const p = g.plat && this.live(g.plat)
+    if (g.state === 'climb') return this.climb(g, dt)
     if (!p) {
       g.state = 'fall'
+      return
+    }
+    if (g.state === 'pull') {
+      // hang by the hands, then heave up and over the lip
+      g.timer += dt
+      const t = Math.min(1, g.timer / 0.9)
+      g.stride = 0
+      g.x = g.fromX + g.dir * 10 * Math.max(0, (t - 0.6) / 0.4)
+      g.y = p.y + 24 * (1 - Math.min(1, Math.max(0, (t - 0.25) / 0.5)))
+      if (t >= 1) Object.assign(g, { state: 'run', next: rand(1, 2.5) })
       return
     }
     g.y = p.y
@@ -177,10 +204,67 @@ export class Gnomes {
     g.next -= dt
     if (g.x < p.x1 + 6 || g.x > p.x2 - 6) {
       g.x = Math.min(p.x2 - 6, Math.max(p.x1 + 6, g.x))
+      const atScreenEdge = g.x < 12 || g.x > document.documentElement.clientWidth - 12
+      if (atScreenEdge && Math.random() < 0.7) return this.startClimb(g)
       if (!(Math.random() < 0.65 && this.jump(g, p))) g.dir = g.dir === 1 ? -1 : 1
       return
     }
     if (g.next <= 0) this.choose(g, p)
+  }
+
+  /** Scale the edge of the screen like a ladder, then step off onto whatever is up there. */
+  private startClimb(g: Gnome) {
+    const left = g.x < document.documentElement.clientWidth / 2
+    g.x = left ? 8 : document.documentElement.clientWidth - 8
+    g.dir = left ? 1 : -1
+    g.state = 'climb'
+    g.plat = null
+    g.vx = g.vy = 0
+    g.goal = g.y - rand(160, 700)
+    g.stride = 0
+  }
+
+  private climb(g: Gnome, dt: number) {
+    g.y -= 70 * dt
+    g.stride += dt * 6
+    if (g.y > g.goal) return
+    // the highest section edge or card top within reach of where the climb ended
+    const vw = document.documentElement.clientWidth
+    let best: Plat | null = null
+    for (const p of this.plats) {
+      const l = this.live(p)
+      if (l.el === document.body || g.x < l.x1 - 4 || g.x > l.x2 + 4) continue
+      if (l.y <= g.y + 4 && l.y > g.y - 220 && (!best || l.y > this.live(best).y)) best = p
+    }
+    if (best) {
+      const l = this.live(best)
+      g.y = l.y
+      g.x = g.dir === 1 ? Math.max(l.x1, 12) : Math.min(l.x2, vw - 12)
+      Object.assign(g, { plat: best, state: 'run', next: rand(1, 3) })
+    } else {
+      // nothing up here: let go and drop inwards
+      Object.assign(g, { state: 'fall', vx: g.dir * 90, vy: 0 })
+    }
+  }
+
+  /** Jump for a ledge that is out of reach for a normal jump, and haul up by the hands. */
+  private pullJump(g: Gnome, from: Plat) {
+    const reach = this.plats.filter((p) => {
+      if (p.el === from.el || p.line || p.el === document.body) return false
+      const l = this.live(p)
+      const rise = g.y - l.y
+      const edge = g.x < (l.x1 + l.x2) / 2 ? l.x1 : l.x2
+      return rise > 60 && rise < 230 && Math.abs(edge - g.x) < 180 && l.x2 - l.x1 > 40
+    })
+    if (!reach.length) return false
+    const to = pick(reach)
+    const l = this.live(to)
+    const edge = g.x < (l.x1 + l.x2) / 2 ? l.x1 : l.x2
+    const rise = g.y - (l.y + 24) // hands end up at the lip
+    const vy = -Math.sqrt(2 * G * rise)
+    const tApex = -vy / G
+    Object.assign(g, { state: 'fall', plat: null, vy, vx: (edge - g.x) / tApex, ledge: to })
+    return true
   }
 
   /** Aim a jump at a platform within reach. */
@@ -199,7 +283,7 @@ export class Gnomes {
     const t = (-vy + Math.sqrt(vy * vy + 2 * G * dy)) / G
     const vx = (tx - g.x) / t
     if (!isFinite(vx) || Math.abs(vx) > 420) return false
-    Object.assign(g, { state: 'fall', plat: null, vx, vy })
+    Object.assign(g, { state: 'fall', plat: null, vx, vy, ledge: null })
     return true
   }
 
@@ -225,9 +309,17 @@ export class Gnomes {
     if (!p.line && small && roll < 0.2) return this.begin(g, 'nudge', 0.7)
     if (!p.line && small && roll < 0.42) return this.begin(g, 'nibble', 1.5)
     if (!p.line && roll < 0.5 && this.pushed < MAX_PUSHED && p.el.matches('.chip, .btn, .label')) return this.begin(g, 'push', 0.8)
+    if (roll < 0.55 && this.pullJump(g, p)) return
     if (roll < 0.7 && this.jump(g, p)) return
+    if (roll > 0.82 && roll < 0.88) return this.startClimbIfNear(g)
     g.next = rand(1.5, 4)
     if (roll > 0.9) g.dir = g.dir === 1 ? -1 : 1
+  }
+
+  /** Wander to the nearest screen edge, where the climb starts. */
+  private startClimbIfNear(g: Gnome) {
+    g.dir = g.x < document.documentElement.clientWidth / 2 ? -1 : 1
+    g.next = 0.1
   }
 
   private begin(g: Gnome, work: Work, secs: number) {
@@ -332,7 +424,8 @@ export class Gnomes {
       const fy = g.y - sy
       if (fy < -80 || fy > h + 80) continue
       let frame: Frame = 0
-      if (g.state === 'fall') frame = 3
+      if (g.state === 'fall' || g.state === 'pull') frame = 3
+      else if (g.state === 'climb') frame = (Math.floor(g.stride) % 2 ? 2 : 1) as Frame
       else if (g.state === 'work') frame = g.work === 'nibble' || g.work === 'eat' ? (Math.floor(g.stride * 6) % 2 ? 4 : 0) : g.work === 'push' ? 1 : 0
       else frame = (Math.floor(g.stride) % 2 ? 2 : 1) as Frame
       if (g.trail && (g.state === 'fall' || g.state === 'run')) {

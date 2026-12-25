@@ -471,3 +471,25 @@ html[data-trip][data-trip-smear][data-trip-thin]:not([data-trip-lite]) :is(main,
     drop-shadow(0 calc(var(--sy) * 1) 1px rgb(0 255 150 / 0.3));
 }
 .trip-gnomes { mix-blend-mode: normal; }
+
+/* ------------------------------------------------ Trip, stages 2 to 4 */
+
+.trip-hue, .trip-fractal, .trip-eyes, .trip-black, .trip-blocker { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.trip-hue { z-index: 58; opacity: 0; }
+.trip-fractal { z-index: 59; opacity: 0; mix-blend-mode: screen; image-rendering: auto; }
+.trip-eyes { z-index: 61; }
+.trip-black { z-index: 80; background: #000; opacity: 0; }
+.trip-blocker { z-index: 81; display: none; pointer-events: auto; }
+.trip-wake { z-index: 90; }
+html[data-trip-lite] .trip-hue { display: none; }
+
+/* The melt: every block sags and slides on its own slow rhythm. Transforms only, so it stays on the GPU. */
+@keyframes trip-melt-a { 0%,100% { transform: translateY(0) skewX(0) scaleY(1); } 50% { transform: translateY(calc(var(--m) * 14px)) skewX(calc(var(--m) * -5deg)) scaleY(calc(1 + var(--m) * 0.22)); } }
+@keyframes trip-melt-b { 0%,100% { transform: translateX(0) skewY(0) scaleX(1); } 50% { transform: translateX(calc(var(--m) * -18px)) skewY(calc(var(--m) * 3deg)) scaleX(calc(1 - var(--m) * 0.12)); } }
+html[data-trip-melt] main :is(.card, h1, h2, h3, p, .chip, .btn, .label, img, li) { transform-origin: 50% 0; animation: trip-melt-a 5.5s ease-in-out infinite; }
+html[data-trip-melt] main :is(.card, h1, h2, h3, p, .chip, .btn, .label, img, li):nth-child(2n) { animation: trip-melt-b 7s ease-in-out infinite; animation-delay: -2s; }
+html[data-trip-melt] main :is(.card, h1, h2, h3, p, .chip, .btn, .label, img, li):nth-child(3n) { animation-duration: 9s; animation-delay: -4.5s; }
+html[data-trip-melt] main { transform: rotate(var(--sway, 0deg)) scale(var(--zoom, 1)); transform-origin: 50% 50vh; }
+html[data-trip-end] main { transform: rotate(calc(var(--sway, 0deg) + var(--collapse) * 40deg)) scale(calc(var(--zoom, 1) * (1 - var(--collapse) * 0.99))); transform-origin: 50% var(--vy); }
+html[data-trip-end] footer { opacity: calc(1 - var(--collapse)); }
+html[data-trip-melt] body, html[data-trip-end] body { overflow-x: clip; }

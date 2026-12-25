@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion, useMediaQuery } from '../../hooks'
 import Mushroom from './Mushroom'
 import TripEffects from './TripEffects'
+import TripStages, { TRIP_END } from './TripStages'
 
 /** Mouse and keyboard desktops only */
 const DESKTOP = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
@@ -79,6 +80,14 @@ export default function Trip() {
   }, [phase])
 
   const getElapsed = useCallback(() => performance.now() - startedAt.current, [])
+  // the trip runs its course and ends in the lair
+  useEffect(() => {
+    if (phase !== 'trip') return
+    const t = window.setTimeout(() => begin('lair'), TRIP_END * 1000 - (performance.now() - startedAt.current))
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
+
   const getIntensity = useCallback(() => smooth((performance.now() - startedAt.current) / STAGE_1_MS), [])
 
   if (!desktop) return null
@@ -119,6 +128,7 @@ export default function Trip() {
       {phase === 'trip' && (
         <>
           <TripEffects getIntensity={getIntensity} getElapsed={getElapsed} />
+          <TripStages getElapsed={getElapsed} />
           <button type="button" onClick={exit} className="trip-wake btn btn-ghost">
             Wake up <kbd className="font-mono text-xs text-muted">Esc</kbd>
           </button>
